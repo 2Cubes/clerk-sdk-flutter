@@ -74,8 +74,6 @@ class _ClerkIdentifierInputState extends State<ClerkIdentifierInput> {
       identifierType.value = clerk.IdentifierType.emailAddress;
       _identifiers[clerk.IdentifierType.emailAddress] = widget.initialValue;
     }
-
-    _setFocus();
   }
 
   void _onChanged(Identifier identifier) {

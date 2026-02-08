@@ -5,8 +5,10 @@ import 'package:clerk_flutter/src/widgets/ui/clerk_identifier_input.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_material_button.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_panel_header.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_text_form_field.dart';
+import 'package:clerk_flutter/src/widgets/ui/clerk_vertical_card.dart';
 import 'package:clerk_flutter/src/widgets/ui/closeable.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
+import 'package:clerk_flutter/src/widgets/ui/style/clerk_theme.dart';
 import 'package:flutter/material.dart';
 
 enum _ResetFlowState {
@@ -32,11 +34,13 @@ class ClerkForgottenPasswordPanel extends StatefulWidget {
   /// Constructor
   const ClerkForgottenPasswordPanel({super.key});
 
-  /// Open the panel
+  /// Open the panel as a full-screen route
   static Future<bool?> show(BuildContext context) async {
-    return await showDialog(
-      context: context,
-      builder: (context) => const ClerkForgottenPasswordPanel(),
+    return await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (context) => const ClerkForgottenPasswordPanel(),
+        fullscreenDialog: true,
+      ),
     );
   }
 
@@ -117,6 +121,41 @@ class _ClerkForgottenPasswordPanelState
     }
   }
 
+  Widget _buildCustomLogo() {
+    return Container(
+      width: 60,
+      height: 60,
+      child: Image.asset(
+        'assets/icons/app_icon.png',
+        width: 60,
+        height: 60,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  ClerkCustomColors.primaryBlue,
+                  ClerkCustomColors.primaryOrange,
+                ],
+              ),
+            ),
+            child: const Icon(
+              Icons.photo,
+              size: 30,
+              color: Colors.white,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final authState = ClerkAuth.of(context);
@@ -128,103 +167,122 @@ class _ClerkForgottenPasswordPanelState
     final factors = authState.env.config.firstFactors
         .where((f) => f.isPasswordResetter)
         .toList(growable: false);
-
     final themeExtension = ClerkAuth.themeExtensionOf(context);
-    return AlertDialog(
-      scrollable: true,
+
+    return Scaffold(
       backgroundColor: themeExtension.colors.background,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClerkPanelHeader(
-            title: l10ns.forgottenPassword,
-            padding: EdgeInsets.zero,
+      appBar: AppBar(
+        backgroundColor: themeExtension.colors.background,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back,
+            color: themeExtension.colors.text,
           ),
-          Closeable(
-            closed: _flowState.isUnstarted == false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClerkIdentifierInput(
-                  strategies: factors,
-                  identifierType: _identifierType,
-                  onChanged: (identifier) =>
-                      _identifier = identifier.identifier,
-                  onSubmit: (_) => _initiatePasswordReset(authState),
-                ),
-                verticalMargin8,
-                _ActionButton(
-                  onPressed: () => _initiatePasswordReset(authState),
-                  label: l10ns.sendMeTheCode,
-                  isProcessing: _flowState.isAwaitingReset,
-                ),
-              ],
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
+      ),
+      body: ClerkVerticalCard(
+        topPortion: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClerkPanelHeader(
+              title: l10ns.forgottenPassword,
+              subtitle: "Enter your email and we'll send you a reset link",
+              customLogo: _buildCustomLogo(),
             ),
-          ),
-          Closeable(
-            closed: _flowState.isAwaitingCode == false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ClerkCodeInput(
-                  key: const Key('code'),
-                  code: _code,
-                  subtitle: l10ns.enterTheCodeSentTo(_identifier),
-                  onSubmit: _setCode,
-                ),
-                Closeable(
-                  closed: _code.length == 6,
-                  child: Column(
-                    children: [
-                      verticalMargin8,
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: _ActionButton(
-                          label: l10ns.didntReceiveCode,
-                          onPressed: _restartFlow,
+            Padding(
+              padding: horizontalPadding16,
+              child: Column(
+                children: [
+                  Closeable(
+                    closed: _flowState.isUnstarted == false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClerkIdentifierInput(
+                          strategies: factors,
+                          identifierType: _identifierType,
+                          onChanged: (identifier) =>
+                              _identifier = identifier.identifier,
+                          onSubmit: (_) => _initiatePasswordReset(authState),
                         ),
-                      ),
-                    ],
+                        verticalMargin8,
+                        _ActionButton(
+                          onPressed: () => _initiatePasswordReset(authState),
+                          label: l10ns.sendMeTheCode,
+                          isProcessing: _flowState.isAwaitingReset,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Closeable(
-                  closed: _code.length != 6,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      verticalMargin16,
-                      ClerkTextFormField(
-                        label: l10ns.newPassword,
-                        obscureText: _obscured,
-                        onObscure: _toggleObscurePassword,
-                        onChanged: (password) => _password = password,
-                        onSubmit: (_) => _submit(authState, context),
-                      ),
-                      verticalMargin8,
-                      ClerkTextFormField(
-                        label: l10ns.newPasswordConfirmation,
-                        obscureText: _obscured,
-                        onObscure: _toggleObscurePassword,
-                        onChanged: (conf) => _confirmation = conf,
-                        onSubmit: (_) => _submit(authState, context),
-                      ),
-                      verticalMargin8,
-                      _ActionButton(
-                        onPressed: () => _submit(authState, context),
-                        label: l10ns.resetPassword,
-                        isProcessing:
-                            _flowState.isAwaitingReset, // hack by-product
-                      )
-                    ],
+                  Closeable(
+                    closed: _flowState.isAwaitingCode == false,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ClerkCodeInput(
+                          key: const Key('code'),
+                          code: _code,
+                          subtitle: l10ns.enterTheCodeSentTo(_identifier),
+                          onSubmit: _setCode,
+                        ),
+                        Closeable(
+                          closed: _code.length == 6,
+                          child: Column(
+                            children: [
+                              verticalMargin8,
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: _ActionButton(
+                                  label: l10ns.didntReceiveCode,
+                                  onPressed: _restartFlow,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Closeable(
+                          closed: _code.length != 6,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              verticalMargin16,
+                              ClerkTextFormField(
+                                label: l10ns.newPassword,
+                                obscureText: _obscured,
+                                onObscure: _toggleObscurePassword,
+                                onChanged: (password) => _password = password,
+                                onSubmit: (_) => _submit(authState, context),
+                              ),
+                              verticalMargin8,
+                              ClerkTextFormField(
+                                label: l10ns.newPasswordConfirmation,
+                                obscureText: _obscured,
+                                onObscure: _toggleObscurePassword,
+                                onChanged: (conf) => _confirmation = conf,
+                                onSubmit: (_) => _submit(authState, context),
+                              ),
+                              verticalMargin8,
+                              _ActionButton(
+                                onPressed: () => _submit(authState, context),
+                                label: l10ns.resetPassword,
+                                isProcessing: _flowState.isAwaitingReset,
+                              )
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -248,7 +306,7 @@ class _ActionButton extends StatelessWidget {
     }
 
     return ClerkMaterialButton(
-      style: ClerkMaterialButtonStyle.dark,
+      style: ClerkMaterialButtonStyle.light,
       onPressed: onPressed,
       label: Padding(
         padding: horizontalPadding8,

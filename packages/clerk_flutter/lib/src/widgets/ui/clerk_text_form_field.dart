@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clerk_flutter/src/widgets/control/clerk_auth.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
 import 'package:clerk_flutter/src/widgets/ui/input_label.dart';
+import 'package:clerk_flutter/src/widgets/ui/style/clerk_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -155,8 +156,9 @@ class _TextFieldState extends State<_TextField> {
       autofocus: widget.autofocus,
       focusNode: widget.focusNode,
       style: themeExtension.styles.inputText.copyWith(
-        color:
-            _valid ? themeExtension.colors.text : themeExtension.colors.error,
+        color: _valid
+            ? themeExtension.colors.text
+            : themeExtension.colors.error,
       ),
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmit,
@@ -171,15 +173,32 @@ class _TextFieldState extends State<_TextField> {
       inputFormatters: widget.inputFormatters,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: InputDecoration(
+        filled: true,
+        fillColor: ClerkCustomColors.inputBackground,
         isCollapsed: true,
         hintText: widget.hint,
         hintStyle: themeExtension.styles.inputText,
-        border: outlineInputBorder(context),
-        enabledBorder: outlineInputBorder(context),
-        focusedBorder: outlineInputBorder(context),
-        contentPadding: allPadding8,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: ClerkCustomColors.primaryBlue,
+            width: 1,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         errorStyle: const TextStyle(fontSize: 0),
-        suffixIconConstraints: const BoxConstraints(maxHeight: 16),
+        suffixIconConstraints: const BoxConstraints(maxHeight: 24),
         suffixIcon: _obscureTextIcon(),
       ),
     );

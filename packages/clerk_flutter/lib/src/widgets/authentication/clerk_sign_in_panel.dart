@@ -356,12 +356,15 @@ class _FactorList extends StatelessWidget {
                 onChanged: onPasswordChanged,
                 onSubmit: (_) => onSubmit(clerk.Strategy.password),
                 trailing: canResetPassword
-                    ? GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _openPasswordResetFlow(context),
-                        child: Text(
-                          l10ns.forgottenPassword,
-                          style: themeExtension.styles.clickableText,
+                    ? Align(
+                        alignment: Alignment.centerRight,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _openPasswordResetFlow(context),
+                          child: Text(
+                            l10ns.forgottenPassword,
+                            style: themeExtension.styles.clickableText,
+                          ),
                         ),
                       )
                     : null,

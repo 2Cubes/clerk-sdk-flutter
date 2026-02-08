@@ -204,3 +204,5 @@ const borderRadius28 = BorderRadius.all(Radius.circular(28.0));
 const borderRadius32 = BorderRadius.all(Radius.circular(32.0));
 const borderRadius36 = BorderRadius.all(Radius.circular(36.0));
 const borderRadius48 = BorderRadius.all(Radius.circular(48.0));
+
+const emailInputPadding = EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0);

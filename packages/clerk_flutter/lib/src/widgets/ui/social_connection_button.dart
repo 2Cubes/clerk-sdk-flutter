@@ -2,6 +2,7 @@ import 'package:clerk_auth/clerk_auth.dart' as clerk;
 import 'package:clerk_flutter/src/widgets/control/clerk_auth.dart';
 import 'package:clerk_flutter/src/widgets/ui/clerk_cached_image.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
+import 'package:clerk_flutter/src/widgets/ui/style/clerk_theme.dart';
 import 'package:flutter/material.dart';
 
 /// should we invert the logo for dark mode?
@@ -38,37 +39,63 @@ class SocialConnectionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeExtension = ClerkAuth.themeExtensionOf(context);
-    return SizedBox(
-      width: 45,
-      height: 30,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 200),
-        opacity: onPressed == null ? 0.5 : 1.0,
-        child: MaterialButton(
-          onPressed: onPressed,
-          elevation: 2.0,
-          shape: RoundedRectangleBorder(
-            borderRadius: borderRadius4,
-            side: BorderSide(color: themeExtension.colors.borderSide),
-          ),
-          textColor: themeExtension.colors.lightweightText,
-          child: connection.logoUrl.isNotEmpty
-              ? ClerkCachedImage(
-                  connection.logoUrl,
-                  invertColors: connection.invertLogoForDarkMode &&
-                      themeExtension.brightness == Brightness.dark,
-                  width: 14,
-                )
-              : Text(
-                  connection.name.initials,
-                  textAlign: TextAlign.center,
-                  style: themeExtension.styles.heading.copyWith(
-                    height: .1,
-                    fontSize: 16,
-                  ),
-                  textScaler: TextScaler.noScaling,
-                ),
+    return MaterialButton(
+      onPressed: onPressed,
+      elevation: 0,
+      height: 50,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+        side: const BorderSide(
+          color: ClerkCustomColors.primaryBlue,
+          width: 1,
         ),
+      ),
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      textColor: ClerkCustomColors.primaryBlue,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final logo = SizedBox.square(
+            dimension: 24,
+            child: Center(
+              child: connection.logoUrl.isNotEmpty
+                  ? ClerkCachedImage(
+                      connection.logoUrl,
+                      invertColors: connection.invertLogoForDarkMode &&
+                          themeExtension.brightness == Brightness.dark,
+                      width: 24,
+                    )
+                  : Text(
+                      connection.name.initials,
+                      textAlign: TextAlign.center,
+                      style: themeExtension.styles.heading.copyWith(
+                        height: .1,
+                        fontSize: 32,
+                      ),
+                    ),
+            ),
+          );
+          if (constraints.maxWidth < 100.0) {
+            return logo;
+          }
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              logo,
+              horizontalMargin8,
+              Text(
+                connection.name,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0,
+                  color: ClerkCustomColors.primaryBlue,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

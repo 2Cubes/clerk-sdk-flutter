@@ -32,7 +32,10 @@ enum _AuthState {
 @immutable
 class ClerkAuthentication extends StatefulWidget {
   /// Constructs a new [ClerkAuthentication].
-  const ClerkAuthentication({super.key});
+  const ClerkAuthentication({super.key, this.customLogo});
+
+  /// Custom logo widget to display instead of the default app logo
+  final Widget? customLogo;
 
   @override
   State<ClerkAuthentication> createState() => _ClerkAuthenticationState();
@@ -72,9 +75,10 @@ class _ClerkAuthenticationState extends State<ClerkAuthentication>
             subtitle: _state.isSigningIn
                 ? localizations.welcomeBackPleaseSignInToContinue
                 : localizations.welcomePleaseFillInTheDetailsToGetStarted,
+            customLogo: widget.customLogo,
           ),
           Padding(
-            padding: horizontalPadding32,
+            padding: horizontalPadding16,
             child: Column(
               children: [
                 if (authState.env.hasOauthStrategies) ...[

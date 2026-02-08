@@ -1,5 +1,31 @@
 import 'package:flutter/material.dart';
 
+/// Custom colors for photoFlutter app
+class ClerkCustomColors {
+  const ClerkCustomColors._();
+
+  /// Primary blue color
+  static const primaryBlue = Color.fromRGBO(11, 152, 254, 1);
+
+  /// Primary orange color
+  static const primaryOrange = Color.fromRGBO(254, 152, 108, 1);
+
+  /// Input field background color
+  static const inputBackground = Color(0xFFF5F5F5);
+
+  /// Input field hint color
+  static const inputHint = Color(0xFF757575);
+
+  /// Seashell divider color
+  static const seashell = Color(0xFFf0f0f1);
+
+  /// Charcoal Grey
+  static const charcoalGrey = Color(0xFF3c3c3d);
+
+  /// Incarnadine (error colour)
+  static const incarnadine = Color(0xFFff3333);
+}
+
 const _lightColors = ClerkThemeColors(
   background: Colors.white,
   altBackground: Color(0xFFdddddd),
@@ -143,33 +169,34 @@ class ClerkThemeColors {
 ///
 class ClerkThemeStyles {
   /// Constructor
-  ClerkThemeStyles({required ClerkThemeColors colors}) : _colors = colors;
+  ClerkThemeStyles({required this.colors});
 
   /// Default builder
   factory ClerkThemeStyles.defaultStylesBuilder(ClerkThemeColors colors) =>
       ClerkThemeStyles(colors: colors);
 
   /// Colors to be used by the theme
-  final ClerkThemeColors _colors;
+  @protected
+  final ClerkThemeColors colors;
 
   /// headings
   late final heading = TextStyle(
     fontSize: 18.0,
     fontWeight: FontWeight.w500,
-    color: _colors.text,
+    color: colors.text,
   );
 
   /// subheadings
   late final subheading = TextStyle(
     fontSize: 14.0,
     fontWeight: FontWeight.w400,
-    color: _colors.text,
+    color: colors.text,
   );
 
   /// avatar initials
   late final avatarInitials = TextStyle(
     fontSize: 14.0,
-    color: _colors.background,
+    color: colors.background,
     letterSpacing: 1,
     height: 1.2,
   );
@@ -177,7 +204,7 @@ class ClerkThemeStyles {
   /// input field labels
   late final inputText = TextStyle(
     fontSize: 14.0,
-    color: _colors.lightweightText,
+    color: colors.lightweightText,
     letterSpacing: 0.1,
     height: 1.2,
   );
@@ -185,31 +212,31 @@ class ClerkThemeStyles {
   /// errors
   late final error = TextStyle(
     fontSize: 14.0,
-    color: _colors.error,
+    color: colors.error,
   );
 
   /// text
   late final text = TextStyle(
     fontSize: 12,
-    color: _colors.text,
+    color: colors.text,
   );
 
   /// subtext
   late final subtext = TextStyle(
     fontSize: 10.0,
-    color: _colors.lightweightText,
+    color: colors.lightweightText,
   );
 
   /// clickable text
   late final clickableText = text.copyWith(
-    color: _colors.accent,
+    color: colors.accent,
   );
 
   /// row labels
   late final rowLabel = TextStyle(
     fontSize: 5.0,
     height: 1.3,
-    color: _colors.text,
+    color: colors.text,
   );
 
   /// button text

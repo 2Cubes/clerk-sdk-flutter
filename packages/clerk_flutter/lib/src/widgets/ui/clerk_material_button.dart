@@ -1,5 +1,6 @@
 import 'package:clerk_flutter/src/widgets/control/clerk_auth.dart';
 import 'package:clerk_flutter/src/widgets/ui/common.dart';
+import 'package:clerk_flutter/src/widgets/ui/style/clerk_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Style of [ClerkMaterialButton].
@@ -49,23 +50,35 @@ class ClerkMaterialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = style == ClerkMaterialButtonStyle.dark;
     final themeExtension = ClerkAuth.themeExtensionOf(context);
-    final color =
-        dark ? themeExtension.colors.accent : themeExtension.colors.background;
-    final textColor =
-        dark ? themeExtension.colors.background : themeExtension.colors.text;
+
+    final color = dark
+        ? ClerkCustomColors.primaryBlue
+        : Colors.transparent;
+
+    final textColor = dark
+        ? Colors.white
+        : ClerkCustomColors.primaryBlue;
+
     final child = DefaultTextStyle(
-      style: themeExtension.styles.button.copyWith(color: textColor),
+      style: TextStyle(
+        color: textColor,
+        fontSize: dark ? 16.0 : 14.0,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0,
+        height: 1.0,
+        overflow: TextOverflow.ellipsis,
+      ),
       child: IconTheme(
-        data: IconThemeData(color: textColor, size: 16.0),
+        data: IconThemeData(color: textColor, size: dark ? 20.0 : 16.0),
         child: Padding(
-          padding: horizontalPadding4,
+          padding: dark ? horizontalPadding4 : EdgeInsets.zero,
           child: label,
         ),
       ),
     );
 
     return SizedBox(
-      height: height,
+      height: dark ? 50.0 : height,
       width: square ? height : null,
       child: FilledButton(
         onPressed: onPressed,
@@ -73,10 +86,11 @@ class ClerkMaterialButton extends StatelessWidget {
           padding: WidgetStateProperty.all(EdgeInsets.zero),
           backgroundColor: WidgetStateProperty.all(color),
           foregroundColor: WidgetStateProperty.all(textColor),
+          elevation: WidgetStateProperty.all(0),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(height / 6),
-              side: themeExtension.borderSide,
+              borderRadius: BorderRadius.circular(dark ? 25 : 0),
+              side: BorderSide.none,
             ),
           ),
         ),
